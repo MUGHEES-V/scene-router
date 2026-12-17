@@ -106,3 +106,43 @@ def test_evaluate_script_refuses_when_started_as_a_program(tmp_path):
     (tmp_path / "results" / "heldout.json").write_text("{}")
     r = subprocess.run([sys.executable, str(ROOT / "tools" / "evaluate.py"), "--cache", "c", "--run", "r", "--models", "m"], cwd=tmp_path, capture_output=True, text=True)
     assert r.returncode == 3 and "made once" in r.stderr
+
+
+def test_interval_is_the_95_per_cent_interval():
+    correct = np.array([1, 0] * 500)                    # 1,000 photos, half right: the normal width is about 0.062
+    lo, hi = tables.interval(correct)
+    assert 0.058 < hi - lo < 0.067
+
+
+def test_different_source_mean_uses_the_drone_scans_not_mit():
+    r = fake_result()
+    wrong = onehot(np.zeros(100, dtype=int)).round(5).tolist()      # S1 calls every scan frame inside
+    r["sets"]["scan"]["probabilities"]["s1"] = wrong
+    P = tables.parts(r)
+    assert abs(tables.different_source(P, "s1") - 2 / 3) < 1e-9
+
+
+def test_mark_four_needs_the_interval_to_clear_zero():
+    tuning = {"threshold": {"s1": {"threshold": 0.5}}}
+    export = {"teacher": {"megabytes": 1200.0, "seconds_median": 1.0, "largest_softmax_difference_from_pytorch": 1e-6},
+              "s1": {"megabytes": 20.0, "seconds_median": 0.02, "largest_softmax_difference_from_pytorch": 1e-6}}
+    r = fake_result(s1_right=0.92)
+    for s in r["sets"].values():              # S0 is wrong on other photos than S1 (the first ten of each hundred)
+        labels = np.asarray(s["labels"])
+        guess = np.where(np.arange(len(labels)) % 100 >= 10, labels, (labels + 1) % 3)
+        s["probabilities"]["s0"] = onehot(guess).round(5).tolist()
+    text = tables.marks(tables.parts(r), export, tuning)
+    row = [l for l in text.split("\n") if l.startswith("| 4. ")][0]
+    assert "**missed**" in row
+
+
+def test_mark_nine_looks_only_at_low_camera_pitch():
+    r = fake_result()
+    r["sets"]["scan"]["extra"]["pitch"] = [-80.0] * 10 + [-40.0] * 70 + [-10.0] * 20
+    p = np.array(r["sets"]["scan"]["probabilities"]["s1"])
+    p[80:] = onehot(np.zeros(20, dtype=int))           # S1 is wrong on the 20 frames of low pitch only
+    r["sets"]["scan"]["probabilities"]["s1"] = p.tolist()
+    tuning = {"threshold": {"s1": {"threshold": 0.5}}}
+    text = tables.marks(tables.parts(r), {}, tuning)
+    row = [l for l in text.split("\n") if l.startswith("| 9. ")][0]
+    assert "**missed**" in row and "(n = 20)" in row

@@ -43,3 +43,17 @@ def test_apply_declines_below_the_threshold_only():
     guess, declined = threshold.apply(p, 0.5)
     assert guess.tolist() == [0, 0] and declined.tolist() == [False, True]
     assert not threshold.apply(p, 0.4)[1][1]                 # a probability equal to the threshold is kept
+
+
+def test_file_size_feature_is_on_a_log_scale():
+    f = stats.features(noise(256, 256))
+    assert 9 < f[0] < 14            # tens of thousands of bytes, as a natural logarithm
+
+
+def test_a_larger_ridge_gives_smaller_weights_and_still_classifies():
+    rng = np.random.default_rng(1)
+    x = np.concatenate([rng.normal(c * 2, 1, (100, 4)) for c in range(3)])
+    y = np.repeat(np.arange(3), 100)
+    loose, tight = stats.Softmax(ridge=1e-6).fit(x, y), stats.Softmax(ridge=1.0).fit(x, y)
+    assert np.abs(tight.w[:-1]).sum() < 0.5 * np.abs(loose.w[:-1]).sum()
+    assert (tight.predict_proba(x).argmax(1) == y).mean() > 0.8
