@@ -4,7 +4,11 @@ Say whether a photo was taken inside, outside at ground level, or from a drone.
 
 ![Photos that the small network answered right: two inside, two outside, two from a drone](media/works.jpg)
 
-A 16 MB EfficientNet-B0 answers in 4 ms on the processor, and it is right for 95.4 per cent of 3,000 photos from the same
+The 13 photos for the pictures were listed before the networks were trained (`tools/photos.json`). S1 got 8 of them
+right. This picture shows the first two right answers of each class in that list; the five it got wrong or declined
+are all shown [further down](#where-the-drone-scans-fail).
+
+A 16 MB EfficientNet-B0 takes 4 ms on the processor for the network itself, and it is right for 95.4 per cent of 3,000 photos from the same
 sources as its training photos (`results/heldout.json`). It also holds up on photos from other collections for inside
 and outside: 95.4 per cent of 1,000 SUN397 inside photos, 96.2 per cent of 1,000 SUN397 outside photos and 97.8 per cent of
 400 MIT Indoor 67 photos. It does **not** hold up for drone photos taken low or close to a building: on 100 frames
@@ -124,7 +128,7 @@ declining 59 per cent of the frames still leaves 31.7 per cent right on the rest
 
 ### Size and speed
 
-| Model (ONNX, float32) | File size | Median time for one photo on the processor (30 runs) | Largest difference of the softmax from PyTorch |
+| Model (ONNX, float32) | File size | Median time of the network for one input on the processor (30 runs) | Largest difference of the softmax from PyTorch |
 |---|---|---|---|
 | Teacher | 1217.97 MB | 191 ms | 1.1e-06 |
 | S0 | 16.04 MB | 4 ms | 8.3e-07 |

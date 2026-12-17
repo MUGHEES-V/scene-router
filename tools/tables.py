@@ -158,7 +158,7 @@ def distillation_table(P: dict) -> str:
 def size_table(export: dict) -> str:
     names = (("teacher", "Teacher"), ("s0", "S0"), ("s1", "S1"))
     rows = [[n, f"{export[k]['megabytes']} MB", f"{1000 * export[k]['seconds_median']:.0f} ms", f"{export[k]['largest_softmax_difference_from_pytorch']:.1e}"] for k, n in names if k in export]
-    return table(["Model (ONNX, float32)", "File size", "Median time for one photo on the processor (30 runs)", "Largest difference of the softmax from PyTorch"], rows)
+    return table(["Model (ONNX, float32)", "File size", "Median time of the network for one input on the processor (30 runs)", "Largest difference of the softmax from PyTorch"], rows)
 
 
 def decline_table(P: dict, t: float) -> str:
