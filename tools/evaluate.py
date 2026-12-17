@@ -48,7 +48,7 @@ def run(cache: str, run_dir: Path, models: Path, names: list[str]) -> dict:
         }
         out["sets"][name] = {
             "labels": data.labels.tolist(), "source": [m["source"] for m in data.meta], "id": [m["id"] for m in data.meta],
-            "extra": {k: [m.get(k) for m in data.meta] for k in ("pitch", "height", "category", "width", "height_px") if any(k in m for m in data.meta)},
+            "extra": {k: [m.get(k) for m in data.meta] for k in ("pitch", "altitude", "category", "px_width", "px_height") if any(k in m for m in data.meta)},
             "probabilities": {k: np.round(v, 5).tolist() for k, v in probs.items()},
         }
         print(name, len(data), "photos", round(time.time() - t0), "s", flush=True)

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import pickle
 import re
 import sys
 import urllib.request
@@ -54,7 +55,7 @@ def write_set(out: Path, name: str, items: list[dict], loader) -> None:
     with ThreadPoolExecutor(6) as ex:
         for i, (it, (sq, (h, w))) in enumerate(zip(items, ex.map(work, items))):
             mm[i] = sq
-            meta.append({k: v for k, v in it.items() if k not in ("data", "path", "ref")} | {"height": h, "width": w})
+            meta.append({k: v for k, v in it.items() if k not in ("data", "path", "ref")} | {"px_height": h, "px_width": w})
             if (i + 1) % 1000 == 0:
                 print(f"{name}: {i + 1}/{len(items)}", flush=True)
     if mm is not None:
@@ -86,7 +87,7 @@ def places_blocks(shards: list[str]) -> list[tuple[str, int, int]]:
     return [(f, g, c) for c, (f, g) in sorted(first.items())]
 
 
-def build_train(raw: Path, out: Path, sources: dict) -> None:
+def build_train(raw: Path, out: Path, sources: dict, args_places_only: bool = False) -> None:
     import pyarrow.parquet as pq
     import _remote
 
@@ -107,16 +108,23 @@ def build_train(raw: Path, out: Path, sources: dict) -> None:
                              "group": f"{c}-{fname}-{g}", "category": c, "side": block_side(f"{c}-{fname}-{g}")})
         return rows
 
+    saved = raw / "places_pool.pkl"       # the photos read over HTTP are kept here, so that a second run does not read them again
     pool: list[dict] = []
-    with ThreadPoolExecutor(5) as ex:
-        for rows in ex.map(read, sorted(by_file)):
-            pool += rows
-            print(f"places: {len(pool)} photos read", flush=True)
+    if saved.exists():
+        pool = pickle.loads(saved.read_bytes())
+    else:
+        with ThreadPoolExecutor(5) as ex:
+            for rows in ex.map(read, sorted(by_file)):
+                pool += rows
+                print(f"places: {len(pool)} photos read", flush=True)
+        saved.write_bytes(pickle.dumps(pool))
     items = {"train": [], "tune": []}
     for side, cap in (("train", TRAIN_PER_CLASS), ("tune", TUNE_PER_CLASS)):
         for cls in (labels.INSIDE, labels.OUTSIDE):
             items[side] += take([it for it in pool if it["side"] == side and it["label"] == cls], cap)
 
+    if args_places_only:
+        return
     drone = drone_items(raw, sources, {"train", "tune"})
     for side, cap in (("train", TRAIN_PER_CLASS), ("tune", TUNE_PER_CLASS)):
         items[side] += take([it for it in drone if it["side"] == side], cap)
@@ -200,7 +208,7 @@ def scan_meta(path: Path) -> dict:
     """Camera pitch and height above take-off from the XMP text of a DJI photo (the first 64 kB of the file)."""
     head = path.read_bytes()[:65536].decode("latin-1")
     out = {}
-    for key, name in (("GimbalPitchDegree", "pitch"), ("RelativeAltitude", "height")):
+    for key, name in (("GimbalPitchDegree", "pitch"), ("RelativeAltitude", "altitude")):
         m = re.search(rf'{key}="([-+0-9.]+)"', head)
         if m:
             out[name] = float(m.group(1))
@@ -212,9 +220,13 @@ def main() -> int:
     ap.add_argument("--raw", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--part", choices=["train", "test"], required=True)
+    ap.add_argument("--places-only", action="store_true", help="only read the Places365 blocks and keep them in RAW (a later run uses them)")
     args = ap.parse_args()
     sources = json.loads((HERE / "sources.json").read_text())
-    (build_train if args.part == "train" else build_test)(Path(args.raw), Path(args.out), sources)
+    if args.part == "train":
+        build_train(Path(args.raw), Path(args.out), sources, args.places_only)
+    else:
+        build_test(Path(args.raw), Path(args.out), sources)
     return 0
 
 

@@ -49,7 +49,7 @@ def check(model: torch.nn.Module, path: Path, runs: int = 30) -> dict:
         t = time.perf_counter()
         sess.run(None, {"image": x})
         times.append(time.perf_counter() - t)
-    return {"megabytes": round(path.stat().st_size / 1e6, 1), "seconds_median": round(statistics.median(times), 4), "runs": runs,
+    return {"megabytes": round(path.stat().st_size / 1e6, 2), "seconds_median": round(statistics.median(times), 6), "runs": runs,
             "largest_softmax_difference_from_pytorch": worst}
 
 
