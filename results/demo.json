@@ -1,0 +1,239 @@
+{
+ "threshold": 0.99,
+ "photos": [
+  {
+   "photo": "room-a.jpg",
+   "truth": "inside",
+   "s1_answer": "not sure",
+   "s1_most_likely": "inside",
+   "s1_probabilities": {
+    "inside": 0.9792,
+    "outside": 0.0165,
+    "drone": 0.0043
+   },
+   "s0_most_likely": "inside",
+   "s0_confidence": 1.0,
+   "teacher_most_likely": "inside",
+   "teacher_confidence": 0.9413,
+   "outcome": "declined",
+   "camera_pitch": null,
+   "height_above_takeoff_m": null
+  },
+  {
+   "photo": "room-d.jpg",
+   "truth": "inside",
+   "s1_answer": "inside",
+   "s1_most_likely": "inside",
+   "s1_probabilities": {
+    "inside": 0.9994,
+    "outside": 0.0006,
+    "drone": 0.0
+   },
+   "s0_most_likely": "inside",
+   "s0_confidence": 1.0,
+   "teacher_most_likely": "inside",
+   "teacher_confidence": 0.9997,
+   "outcome": "right",
+   "camera_pitch": null,
+   "height_above_takeoff_m": null
+  },
+  {
+   "photo": "room-f.jpg",
+   "truth": "inside",
+   "s1_answer": "inside",
+   "s1_most_likely": "inside",
+   "s1_probabilities": {
+    "inside": 0.9999,
+    "outside": 0.0,
+    "drone": 0.0
+   },
+   "s0_most_likely": "inside",
+   "s0_confidence": 1.0,
+   "teacher_most_likely": "inside",
+   "teacher_confidence": 1.0,
+   "outcome": "right",
+   "camera_pitch": null,
+   "height_above_takeoff_m": null
+  },
+  {
+   "photo": "house-a.jpg",
+   "truth": "outside",
+   "s1_answer": "outside",
+   "s1_most_likely": "outside",
+   "s1_probabilities": {
+    "inside": 0.0017,
+    "outside": 0.9983,
+    "drone": 0.0
+   },
+   "s0_most_likely": "outside",
+   "s0_confidence": 1.0,
+   "teacher_most_likely": "outside",
+   "teacher_confidence": 0.9974,
+   "outcome": "right",
+   "camera_pitch": null,
+   "height_above_takeoff_m": null
+  },
+  {
+   "photo": "house-d.jpg",
+   "truth": "outside",
+   "s1_answer": "outside",
+   "s1_most_likely": "outside",
+   "s1_probabilities": {
+    "inside": 0.0014,
+    "outside": 0.9983,
+    "drone": 0.0003
+   },
+   "s0_most_likely": "outside",
+   "s0_confidence": 1.0,
+   "teacher_most_likely": "outside",
+   "teacher_confidence": 0.998,
+   "outcome": "right",
+   "camera_pitch": null,
+   "height_above_takeoff_m": null
+  },
+  {
+   "photo": "grey-a.jpg",
+   "truth": "outside",
+   "s1_answer": "outside",
+   "s1_most_likely": "outside",
+   "s1_probabilities": {
+    "inside": 0.0003,
+    "outside": 0.9996,
+    "drone": 0.0001
+   },
+   "s0_most_likely": "outside",
+   "s0_confidence": 1.0,
+   "teacher_most_likely": "outside",
+   "teacher_confidence": 0.9948,
+   "outcome": "right",
+   "camera_pitch": null,
+   "height_above_takeoff_m": null
+  },
+  {
+   "photo": "road-a.jpg",
+   "truth": "outside",
+   "s1_answer": "outside",
+   "s1_most_likely": "outside",
+   "s1_probabilities": {
+    "inside": 0.0013,
+    "outside": 0.9979,
+    "drone": 0.0009
+   },
+   "s0_most_likely": "outside",
+   "s0_confidence": 1.0,
+   "teacher_most_likely": "outside",
+   "teacher_confidence": 0.9999,
+   "outcome": "right",
+   "camera_pitch": null,
+   "height_above_takeoff_m": null
+  },
+  {
+   "photo": "aerial-a.jpg",
+   "truth": "drone",
+   "s1_answer": "drone",
+   "s1_most_likely": "drone",
+   "s1_probabilities": {
+    "inside": 0.0,
+    "outside": 0.0043,
+    "drone": 0.9957
+   },
+   "s0_most_likely": "drone",
+   "s0_confidence": 1.0,
+   "teacher_most_likely": "drone",
+   "teacher_confidence": 0.7037,
+   "outcome": "right",
+   "camera_pitch": null,
+   "height_above_takeoff_m": null
+  },
+  {
+   "photo": "aerial-b.jpg",
+   "truth": "drone",
+   "s1_answer": "drone",
+   "s1_most_likely": "drone",
+   "s1_probabilities": {
+    "inside": 0.0001,
+    "outside": 0.0082,
+    "drone": 0.9918
+   },
+   "s0_most_likely": "drone",
+   "s0_confidence": 0.9721,
+   "teacher_most_likely": "drone",
+   "teacher_confidence": 0.5203,
+   "outcome": "right",
+   "camera_pitch": null,
+   "height_above_takeoff_m": null
+  },
+  {
+   "photo": "scan-a.jpg",
+   "truth": "drone",
+   "s1_answer": "not sure",
+   "s1_most_likely": "outside",
+   "s1_probabilities": {
+    "inside": 0.0159,
+    "outside": 0.9767,
+    "drone": 0.0073
+   },
+   "s0_most_likely": "drone",
+   "s0_confidence": 0.8344,
+   "teacher_most_likely": "outside",
+   "teacher_confidence": 0.9995,
+   "outcome": "declined",
+   "camera_pitch": -10.7,
+   "height_above_takeoff_m": 1.3
+  },
+  {
+   "photo": "scan-d.jpg",
+   "truth": "drone",
+   "s1_answer": "outside",
+   "s1_most_likely": "outside",
+   "s1_probabilities": {
+    "inside": 0.0075,
+    "outside": 0.9924,
+    "drone": 0.0002
+   },
+   "s0_most_likely": "outside",
+   "s0_confidence": 1.0,
+   "teacher_most_likely": "outside",
+   "teacher_confidence": 0.9656,
+   "outcome": "wrong",
+   "camera_pitch": -8.3,
+   "height_above_takeoff_m": 3.3
+  },
+  {
+   "photo": "scan-b.jpg",
+   "truth": "drone",
+   "s1_answer": "not sure",
+   "s1_most_likely": "outside",
+   "s1_probabilities": {
+    "inside": 0.0619,
+    "outside": 0.9127,
+    "drone": 0.0255
+   },
+   "s0_most_likely": "inside",
+   "s0_confidence": 0.8128,
+   "teacher_most_likely": "drone",
+   "teacher_confidence": 0.6443,
+   "outcome": "declined",
+   "camera_pitch": -39.0,
+   "height_above_takeoff_m": 8.5
+  },
+  {
+   "photo": "scan-c.jpg",
+   "truth": "drone",
+   "s1_answer": "not sure",
+   "s1_most_likely": "outside",
+   "s1_probabilities": {
+    "inside": 0.0138,
+    "outside": 0.9858,
+    "drone": 0.0004
+   },
+   "s0_most_likely": "outside",
+   "s0_confidence": 0.9877,
+   "teacher_most_likely": "drone",
+   "teacher_confidence": 0.9615,
+   "outcome": "declined",
+   "camera_pitch": -89.9,
+   "height_above_takeoff_m": 13.4
+  }
+ ]
+}

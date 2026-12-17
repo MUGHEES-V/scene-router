@@ -78,7 +78,7 @@ def main() -> int:
     teacher.scale.copy_(saved["scale"])
     teacher.head.load_state_dict(saved["head"])
     photos = json.loads((HERE / "photos.json").read_text(encoding="utf-8"))
-    rows, good, bad = [], [], []
+    rows, good, bad, shown = [], [], [], {}
     for p in photos:
         bgr = cv2.imread(str(Path(args.photos) / p["file"]), cv2.IMREAD_COLOR)
         if bgr is None:
@@ -95,16 +95,21 @@ def main() -> int:
                      "outcome": outcome, "camera_pitch": p.get("camera_pitch"), "height_above_takeoff_m": p.get("height_above_takeoff_m")})
         extra = f" pitch {p['camera_pitch']:.0f}, {p['height_above_takeoff_m']:.1f} m" if p.get("camera_pitch") is not None else ""
         lines = [f"{p['file'][:-4]}: truth {truth}{extra}", f"S1: {r1.label} ({r1.confidence:.2f})" + (f", likely {r1.best}" if r1.declined else "")]
-        (good if outcome == "right" else bad).append(tile(bgr, lines, GREEN if outcome == "right" else AMBER if outcome == "declined" else RED))
+        if outcome == "right":
+            shown[truth] = shown.get(truth, 0) + 1
+            if shown[truth] <= 2:                      # two right answers of each class in the first picture
+                good.append(tile(bgr, lines, GREEN))
+        else:
+            bad.append(tile(bgr, lines, AMBER if outcome == "declined" else RED))
         print(rows[-1]["photo"], truth, "->", r1.label, round(r1.confidence, 3), "| S0", r0.best, "| teacher", CLASSES[int(tp.argmax())], flush=True)
     media = Path(args.media)
     if good:
-        save(media / "works.jpg", good[:6])
+        save(media / "works.jpg", sorted(good, key=lambda g: 0)[:6])
     if bad:
         save(media / "misses.jpg", bad[:6])
     Path("results").mkdir(exist_ok=True)
     Path("results/demo.json").write_text(json.dumps({"threshold": s1.threshold, "photos": rows}, indent=1) + "\n")
-    print(f"{len(good)} right, {len(bad)} wrong or declined")
+    print(f"{sum(shown.values())} right, {len(bad)} wrong or declined")
     return 0
 
 
