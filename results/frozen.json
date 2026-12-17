@@ -1,0 +1,18 @@
+{
+ "models/teacher.onnx": {
+  "bytes": 1217965704,
+  "sha256": "fb30bf06e52752f9f6e8abbea1f6f18b124a5da430109d8ab6b6b4d577203928"
+ },
+ "models/s0.onnx": {
+  "bytes": 16039251,
+  "sha256": "3bbb6cbad7fa411de016597e1079c9deb4e68ee3b74b116bde961a11feef7e93"
+ },
+ "models/s1.onnx": {
+  "bytes": 16039251,
+  "sha256": "6744dd4fede1a1d06115632a3de058a44368f86e608fc32562a70ff033ecf7a3"
+ },
+ "teacher_head.pt": {
+  "bytes": 43471,
+  "sha256": "c4316ff58ff0b3e931a347bf8b24d0a2e711904ceb0f3dbfead6588e3e9017da"
+ }
+}
