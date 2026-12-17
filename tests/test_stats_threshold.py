@@ -35,7 +35,7 @@ def test_threshold_choice_picks_lowest_that_reaches_the_target():
 def test_threshold_falls_back_when_the_target_cannot_be_reached():
     p = np.array([[0.4, 0.3, 0.3]] * 10)
     r = threshold.choose(p, np.ones(10, dtype=int), target=0.98)
-    assert not r["reached"] and r["threshold"] == threshold.FALLBACK
+    assert not r["reached"] and r["threshold"] == threshold.FALLBACK == 0.99
 
 
 def test_apply_declines_below_the_threshold_only():

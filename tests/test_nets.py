@@ -88,3 +88,10 @@ def test_batches_are_seeded_and_resume():
     b = _data.batches(images, labels, 5, seed=3, start=2)
     assert next(b)[1].tolist() == first[2]
     assert sorted(sum(first[:4], [])) == list(range(20))       # one pass shows every photo once
+
+
+def test_distillation_loss_mixes_the_two_parts_by_the_weight():
+    s, t, y = torch.randn(8, 3), torch.randn(8, 3), torch.randint(0, 3, (8,))
+    ce, kd = distillation_loss(s, t, y, weight=0.0), distillation_loss(s, t, y, weight=1.0)
+    assert torch.allclose(distillation_loss(s, t, y, weight=0.5), 0.5 * ce + 0.5 * kd, atol=1e-5)
+    assert torch.allclose(distillation_loss(s, t, y, weight=0.25), 0.75 * ce + 0.25 * kd, atol=1e-5)

@@ -15,13 +15,13 @@ import export_onnx
 
 
 class Biased(torch.nn.Module):
-    """A stand-in: the answer depends on the mean brightness only."""
+    """A stand-in: the answer depends on the mean of the red channel only."""
     def __init__(self):
         super().__init__()
         self.w = torch.nn.Parameter(torch.tensor([[-4.0, 0.0, 4.0]]))
 
     def forward(self, x):
-        return x.mean(dim=(1, 2, 3)).unsqueeze(1) * self.w + torch.tensor([[0.0, 0.2, 0.0]])
+        return x[:, 0].mean(dim=(1, 2)).unsqueeze(1) * self.w + torch.tensor([[0.0, 0.2, 0.0]])
 
 
 @pytest.fixture(scope="module")
@@ -40,6 +40,22 @@ def test_router_follows_the_brightness_it_was_built_on(model_path):
     router = Router(model_path)
     dark, bright = np.full((300, 300, 3), 10, np.uint8), np.full((300, 300, 3), 245, np.uint8)
     assert router.read(dark).best == "inside" and router.read(bright).best == "drone"
+    blue = np.zeros((300, 300, 3), np.uint8)
+    blue[:, :, 2] = 245
+    assert router.read(blue).best == "inside"                 # no red: dark for this model
+
+
+def test_cli_reads_colours_in_the_right_order(model_path, tmp_path, capsys):
+    red, blue = np.zeros((100, 100, 3), np.uint8), np.zeros((100, 100, 3), np.uint8)
+    red[:, :, 0], blue[:, :, 2] = 255, 255                      # RGB
+    answers = {}
+    for name, rgb in (("red", red), ("blue", blue)):
+        p = tmp_path / f"{name}.png"
+        cv2.imwrite(str(p), rgb[:, :, ::-1])                    # files are BGR for OpenCV
+        assert cli.main([str(p), "--model", str(model_path), "--json"]) == 0
+        answers[name] = json.loads(capsys.readouterr().out)["probabilities"]
+        assert all(abs(answers[name][c] - v) < 1e-3 for c, v in Router(model_path).read(rgb).probabilities.items())
+    assert answers["red"] != answers["blue"]
 
 
 def test_threshold_declines_and_reports_the_best_guess(model_path):
