@@ -258,6 +258,8 @@ refuses to run a second time), `tools/export_onnx.py` for the teacher and S0, `t
 
 - 71 tests and 53 of 53 deliberate mistakes caught, on Windows with Python 3.12.
 - The command line run by hand on photos with PyTorch blocked from loading: it needs only ONNX Runtime, OpenCV and NumPy.
+- On GitHub: 71 tests and 53 of 53 deliberate mistakes caught on Python 3.11 and 3.13, Linux, processor build of PyTorch
+  ([run 50120822568](https://github.com/MUGHEES-V/scene-router/actions/runs/50120822568)).
 - Teacher head (128 s), S0 (413 s) and S1 (1,596 s) on an RTX 5080, one seed each (`results/training/`, `results/teacher.json`),
   about 0.6 GPU hours with tuning and the rehearsal.
 - Tuning on 1,800 photos (`results/tuning.json`), a rehearsal of the whole evaluation on them (`results/rehearsal.json`), and one
@@ -265,7 +267,7 @@ refuses to run a second time), `tools/export_onnx.py` for the teacher and S0, `t
 
 Not run: a second seed, other student sizes, a teacher with a trained backbone, any drone photos at low height in the
 training set (the case that matters most), a person labelling the scan frames by what they show, a check for photos shared by Places365 and
-SUN397, and the continuous integration on GitHub (the workflow is in `.github/workflows/test.yml` and has not run).
+SUN397.
 
 ## Where this comes from
 
