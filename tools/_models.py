@@ -14,6 +14,7 @@ from scene_router.nets import Teacher  # noqa: E402
 from scene_router.onnx_model import softmax  # noqa: E402
 
 CLIP_NAME = "openai/clip-vit-base-patch32"
+CLIP_REVISION = "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268"
 CLIP_PROMPTS = ("a photo taken inside a building or a room",
                 "a photo taken outside at ground level, of a street, a building or a landscape",
                 "an aerial photo taken from a drone, looking down from above")
@@ -47,8 +48,8 @@ def teacher_probs(head_path: str, data, dev: str = "cuda", batch: int = 64) -> n
 @torch.no_grad()
 def clip_probs(data, dev: str = "cuda", batch: int = 64) -> np.ndarray:
     from transformers import CLIPModel, CLIPTokenizer
-    model = CLIPModel.from_pretrained(CLIP_NAME).to(dev).eval()
-    tok = CLIPTokenizer.from_pretrained(CLIP_NAME)
+    model = CLIPModel.from_pretrained(CLIP_NAME, revision=CLIP_REVISION).to(dev).eval()
+    tok = CLIPTokenizer.from_pretrained(CLIP_NAME, revision=CLIP_REVISION)
     text = model.get_text_features(**tok(list(CLIP_PROMPTS), padding=True, return_tensors="pt").to(dev))
     text = text if isinstance(text, torch.Tensor) else text.pooler_output
     text = text / text.norm(dim=-1, keepdim=True)

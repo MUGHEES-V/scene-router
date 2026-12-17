@@ -24,12 +24,14 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from scene_router import labels, prep  # noqa: E402
+from _revisions import PLACES365_COMMIT, REV  # noqa: E402
 from _split import TEST_PER_CLASS, TRAIN_PER_CLASS, TUNE_PER_CLASS, block_side, order_key, take  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-PLACES_TRAIN = "https://huggingface.co/datasets/ljnlonoljpiljm/places365-256px/resolve/main/{}"
-SUN_TEST = "https://huggingface.co/datasets/tanganke/sun397/resolve/main/{}"
-IO_URL = "https://raw.githubusercontent.com/CSAILVision/places365/master/IO_places365.txt"
+PLACES_TRAIN = "https://huggingface.co/datasets/ljnlonoljpiljm/places365-256px/resolve/" + REV["ljnlonoljpiljm/places365-256px"] + "/{}"
+SUN_TEST = "https://huggingface.co/datasets/tanganke/sun397/resolve/" + REV["tanganke/sun397"] + "/{}"
+SUN_NAMES = "https://huggingface.co/datasets/tanganke/sun397/raw/" + REV["tanganke/sun397"] + "/README.md"
+IO_URL = "https://raw.githubusercontent.com/CSAILVision/places365/" + PLACES365_COMMIT + "/IO_places365.txt"
 SUN_PER_CATEGORY = {labels.INSIDE: 8, labels.OUTSIDE: 6}
 CLASS_OF = {"inside": 0, "outside": 1, "drone": 2}
 
@@ -172,7 +174,7 @@ def build_sun(raw: Path, out: Path, sources: dict, args_download_only: bool) -> 
     import _remote
     places = labels.places_io_labels(urllib.request.urlopen(IO_URL, timeout=60).read().decode())
     names = dict((int(a), b.strip()) for a, b in re.findall(r"^\s+'(\d+)': (.+)$", urllib.request.urlopen(
-        "https://huggingface.co/datasets/tanganke/sun397/raw/main/README.md", timeout=60).read().decode(), re.M))
+        SUN_NAMES, timeout=60).read().decode(), re.M))
     wanted = {c: labels.sun_label(n, places) for c, n in names.items()}
     wanted = {c: v for c, v in wanted.items() if v is not None}
     print("SUN397 categories kept:", {k: sum(v == k for v in wanted.values()) for k in (0, 1)}, flush=True)

@@ -6,7 +6,7 @@ Sets: places_val (Places365 validation photos, the same-source test), visdrone, 
 the same-source test), drone_scans (drone photos of two buildings, a different source), mit_indoor (a different
 source of inside photos). The large parquet files of Places365 (training) and SUN397 (a different source) are not
 downloaded whole: tools/build_cache.py reads the parts it needs over HTTP.
-Files already present with the right hash are skipped. Waits are short because the host is the Hugging Face mirror.
+Every copy is read at the fixed revision of tools/_revisions.py. Files already present with the right hash are skipped. Waits are short because the host is the Hugging Face mirror.
 """
 from __future__ import annotations
 
@@ -19,8 +19,10 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from _revisions import REV
+
 HERE = Path(__file__).resolve().parent
-URL = "https://huggingface.co/datasets/{}/resolve/main/{}"
+URL = "https://huggingface.co/datasets/{0}/resolve/{rev}/{1}"
 UA = {"User-Agent": "scene-router-fetch/0.1"}
 
 
@@ -37,7 +39,7 @@ def fetch_one(repo: str, entry: dict, out: Path, retries: int = 6) -> tuple[str,
     if dest.exists() and (entry.get("sha256") is None or sha256_of(dest) == entry["sha256"]) and dest.stat().st_size == entry.get("bytes", dest.stat().st_size):
         return entry["name"], "have"
     dest.parent.mkdir(parents=True, exist_ok=True)
-    url = URL.format(repo, urllib.parse.quote(entry["name"]))
+    url = URL.format(repo, urllib.parse.quote(entry["name"]), rev=REV[repo])
     for attempt in range(retries):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=180) as r, open(dest, "wb") as f:

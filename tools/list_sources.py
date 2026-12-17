@@ -18,7 +18,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import _split  # noqa: E402
-API = "https://huggingface.co/api/datasets/{}?blobs=true"
+from _revisions import PLACES365_COMMIT, REV  # noqa: E402
+API = "https://huggingface.co/api/datasets/{}/revision/{}?blobs=true"
 UA = {"User-Agent": "scene-router-fetch/0.1"}
 
 N_VAL = 1000          # Places365 validation photos per class (inside, outside) for the same-source test
@@ -33,7 +34,7 @@ def get(url: str) -> bytes:
 
 
 def listing(repo: str) -> list[dict]:
-    return json.loads(get(API.format(repo)))["siblings"]
+    return json.loads(get(API.format(repo, REV[repo])))["siblings"]
 
 
 def key(name: str) -> str:
@@ -49,7 +50,7 @@ def entry(s: dict) -> dict:
 
 def io_labels() -> dict[str, int]:
     """Places365 category folder -> 1 inside, 2 outside, from the official list (the folder has "-" for "/")."""
-    text = get("https://raw.githubusercontent.com/CSAILVision/places365/master/IO_places365.txt").decode()
+    text = get(f"https://raw.githubusercontent.com/CSAILVision/places365/{PLACES365_COMMIT}/IO_places365.txt").decode()
     out = {}
     for line in text.split("\n"):
         if line.strip():
@@ -87,7 +88,7 @@ def main() -> int:
     sel = [entry(s) for s in (flat[::FLAT_STEP] + shingle[::SHINGLE_STEP])]
     sources["drone_scans"] = {"repo": "Matt1up/drone-building-scans", "frames_in_repo": len(scan), "files": sel}
     mit_repo = "u5753411/MIT-Indoor-Scenes"
-    test_names = [n.strip() for n in get(f"https://huggingface.co/datasets/{mit_repo}/resolve/main/TestImages.txt").decode().split("\n") if n.strip()]
+    test_names = [n.strip() for n in get(f"https://huggingface.co/datasets/{mit_repo}/resolve/{REV[mit_repo]}/TestImages.txt").decode().split("\n") if n.strip()]
     by_name = {s["rfilename"]: s for s in listing(mit_repo)}
     pick = sorted(test_names, key=key)[:N_MIT]
     sources["mit_indoor"] = {"repo": mit_repo, "test_list_size": len(test_names),

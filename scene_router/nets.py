@@ -5,6 +5,7 @@ import torch
 from torch import nn
 
 N_CLASSES = 3
+DINOV2_REVISION = "47b73eefe95e8d44ec3623f8890bd894b6ea2d6c"     # facebook/dinov2-large at a fixed revision
 
 
 class Student(nn.Module):
@@ -37,9 +38,9 @@ class Teacher(nn.Module):
         self.head = nn.Linear(2 * dim, N_CLASSES)
 
     @staticmethod
-    def load_backbone(name: str = "facebook/dinov2-large") -> nn.Module:
+    def load_backbone(name: str = "facebook/dinov2-large", revision: str = DINOV2_REVISION) -> nn.Module:
         from transformers import AutoModel
-        return AutoModel.from_pretrained(name).eval().requires_grad_(False)
+        return AutoModel.from_pretrained(name, revision=revision).eval().requires_grad_(False)
 
     def features(self, x: torch.Tensor) -> torch.Tensor:
         h = self.backbone(pixel_values=x).last_hidden_state

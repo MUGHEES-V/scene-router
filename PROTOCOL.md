@@ -173,3 +173,12 @@ None of these used a test-side photo.
   GPU hours with tuning and the rehearsal, under the 3 hour ceiling.
 - **Rehearsal.** The whole evaluation was run on the 1,800 tuning photos (`results/rehearsal.json`) to check that the code
   works. It does not count as a result.
+
+## Note at publication, 17 December 2026
+
+After the held-out run, only the demonstration script and its output (`results/demo.json`), the pictures and the README
+changed, and then, before the repo
+was published, the download addresses: every copy the tools read is now read at a fixed revision
+(`tools/_revisions.py`, with a test). At those revisions `tools/list_sources.py` writes the same `tools/sources.json`, byte
+for byte, and the 9,500 downloaded photos match its SHA-256 values. The DINOv2 and CLIP revisions are the ones that were
+used for the run. No result changed.

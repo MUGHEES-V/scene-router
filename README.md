@@ -183,12 +183,15 @@ second seed could move.
 beyond three values of the weight decay.
 
 **Changes after the plan.** The not-sure rule had a bug before the run (it allowed a threshold of 1.00) and was fixed
-before the held-out run; see the amendments in the protocol. No change was made after the run.
+before the held-out run; see the amendments in the protocol. No change to the method or the results was made after the
+run. At publication the download addresses were pinned to fixed revisions (`tools/_revisions.py`); they give the same file
+lists and the same photos.
 
 ## Use
 
-The command line needs the exported student. It is not in the repo. To make it, about 40 minutes on a GPU after about 5 GB
-of downloads (more for the test sets):
+The command line needs the exported student. It is not in the repo, because the Places365 and VisDrone photos it learned
+from are for research or non-commercial use only. To make it, about 40 minutes on a GPU after about 5 GB of downloads (more
+for the test sets):
 
 ```
 pip install -e ".[train]"
@@ -249,7 +252,8 @@ refuses to run a second time), `tools/export_onnx.py` for the teacher and S0, `t
 
 ## What was run, December 2026
 
-- 70 tests and 53 of 53 deliberate mistakes caught, on Windows with Python 3.12.
+- 71 tests and 53 of 53 deliberate mistakes caught, on Windows with Python 3.12.
+- The command line run by hand on photos with PyTorch blocked from loading: it needs only ONNX Runtime, OpenCV and NumPy.
 - Teacher head (128 s), S0 (413 s) and S1 (1,596 s) on an RTX 5080, one seed each (`results/training/`, `results/teacher.json`),
   about 0.6 GPU hours with tuning and the rehearsal.
 - Tuning on 1,800 photos (`results/tuning.json`), a rehearsal of the whole evaluation on them (`results/rehearsal.json`), and one
@@ -266,7 +270,8 @@ figures from that work.
 
 ## Credits
 
-None of the datasets below is in this repo. `tools/fetch.py` and `tools/build_cache.py` read them from the places named.
+None of the datasets below is in this repo. `tools/fetch.py` and `tools/build_cache.py` read them from the places named,
+at the fixed revisions of `tools/_revisions.py`.
 
 - [Places365](http://places2.csail.mit.edu/), Zhou, Lapedriza, Khosla, Oliva and Torralba. The download page says "for academic research
   and education purposes". Training photos from the Hugging Face copy `ljnlonoljpiljm/places365-256px` (no licence stated there),
