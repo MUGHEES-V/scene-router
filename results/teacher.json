@@ -1,0 +1,21 @@
+{
+ "backbone": "facebook/dinov2-large",
+ "train_photos": 16200,
+ "tune_photos": 1800,
+ "chosen_weight_decay": 0.01,
+ "tried": {
+  "0.0": {
+   "tune_accuracy": 0.9161111116409302,
+   "train_accuracy": 0.9976234436035156
+  },
+  "0.0001": {
+   "tune_accuracy": 0.9155555963516235,
+   "train_accuracy": 0.997592568397522
+  },
+  "0.01": {
+   "tune_accuracy": 0.9338889122009277,
+   "train_accuracy": 0.9841049313545227
+  }
+ },
+ "seconds": 128
+}

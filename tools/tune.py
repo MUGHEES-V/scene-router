@@ -42,6 +42,10 @@ def main() -> int:
                "recall": {c: float((v.argmax(1)[y == i] == i).mean()) for i, c in enumerate(("inside", "outside", "drone"))}} for k, v in probs.items()}
     chosen = {k: threshold.choose(probs[k], y) for k in ("s1", "s0", "teacher")}
     out = {"tuning_photos": int(len(y)), "accuracy": acc, "threshold": chosen, "used": "s1"}
+    info = Path(args.models) / "s1.json"          # the exported student carries its threshold, which the command line reads
+    meta = json.loads(info.read_text()) if info.exists() else {}
+    meta["threshold"] = chosen["s1"]["threshold"]
+    info.write_text(json.dumps(meta, indent=1) + "\n")
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(out, indent=1) + "\n")
     print(json.dumps({k: round(v["accuracy"], 4) for k, v in acc.items()}), chosen["s1"])

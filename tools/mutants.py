@@ -67,6 +67,8 @@ MUTANTS = [
     ('tools/tables.py', 'm[y, g] += 1', 'm[g, y] += 1', 'the confusion matrix is transposed'),
     ('tools/evaluate.py', 'if args.part == "test" and target.exists():', 'if False:', 'the held-out run can be made twice'),
     ('tools/build_cache.py', 'rf\'{key}="([-+0-9.]+)"\'', 'rf\'{key}="([0-9.]+)"\'', 'a negative camera pitch is not read'),
+    ('tools/fetch.py', 'if entry.get("sha256") and sha256_of(dest) != entry["sha256"]:', 'if False:', 'a download with the wrong hash is kept'),
+    ('tools/fetch.py', '(entry.get("sha256") is None or sha256_of(dest) == entry["sha256"])', '(True)', 'a damaged local file counts as present'),
     ('tools/export_onnx.py', 'got /= got.sum(1, keepdims=True)', 'pass', 'the ONNX softmax is not normalised'),
 ]
 

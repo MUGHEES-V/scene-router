@@ -38,7 +38,7 @@ def extract(teacher: Teacher, data: _data.Set, flip: bool, dev: str, batch: int 
 
 def fit(x: torch.Tensor, y: torch.Tensor, wd: float, epochs: int = 300, seed: int = 0) -> torch.nn.Linear:
     g = torch.Generator().manual_seed(seed)
-    head = torch.nn.Linear(x.shape[1], 3)
+    head = torch.nn.Linear(x.shape[1], 3).to(x.device)
     opt = torch.optim.Adam(head.parameters(), lr=1e-3, weight_decay=wd)
     for _ in range(epochs):
         perm = torch.randperm(len(x), generator=g)
@@ -73,7 +73,7 @@ def main() -> int:
     ytr, yte = ytr.to(dev), yte.to(dev)
     tried = {}
     for wd in WEIGHT_DECAYS:
-        head = fit(ztr, ytr, wd).to(dev)
+        head = fit(ztr, ytr, wd)
         with torch.no_grad():
             acc = (head(zte).argmax(1) == yte).float().mean().item()
             tr = (head(ztr).argmax(1) == ytr).float().mean().item()
