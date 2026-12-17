@@ -9,11 +9,15 @@ by what is in the photo. Needs network, standard library only.
 from __future__ import annotations
 
 import hashlib
+import sys
 import json
 import urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import _split  # noqa: E402
 API = "https://huggingface.co/api/datasets/{}?blobs=true"
 UA = {"User-Agent": "scene-router-fetch/0.1"}
 
@@ -64,11 +68,19 @@ def main() -> int:
         pool = sorted((s for s in val if io[s["rfilename"].split("/")[1]] == cls), key=lambda s: key(s["rfilename"]))
         chosen += [{**entry(s), "io": cls} for s in pool[:N_VAL]]
     sources["places_val"] = {"repo": "rumenguin/places365-val", "photos_in_repo": len(val), "files": chosen}
-    # VisDrone2019-DET through the FiftyOne copy
+    # drone photos for training, tuning and the same-source test: VisDrone2019-DET and every third UAVid frame, grouped by
+    # video sequence, the part of each side taken by hash order (see _split.py)
     vis = [s for s in listing("Voxel51/VisDrone2019-DET") if s["rfilename"].startswith("data/")]
-    sources["visdrone"] = {"repo": "Voxel51/VisDrone2019-DET", "files": [entry(s) for s in vis]}
-    uav = sorted((s for s in listing("dronefreak/UAVid-2020") if s["rfilename"].startswith("images/")), key=lambda s: s["rfilename"])
-    sources["uavid"] = {"repo": "dronefreak/UAVid-2020", "frames_in_repo": len(uav), "files": [entry(s) for s in uav[::UAVID_STEP]]}
+    uav = sorted((s for s in listing("dronefreak/UAVid-2020") if s["rfilename"].startswith("images/")), key=lambda s: s["rfilename"])[::UAVID_STEP]
+    pool = []
+    for repo_tag, files in (("visdrone", vis), ("uavid", uav)):
+        for s in files:
+            pid, group = _split.drone_group(s["rfilename"])
+            pool.append({**entry(s), "id": pid, "group": group, "side": _split.drone_side(group), "set": repo_tag})
+    caps = {"train": _split.TRAIN_PER_CLASS, "tune": _split.TUNE_PER_CLASS, "test": _split.TEST_PER_CLASS}
+    keep = [it for side, cap in caps.items() for it in _split.take([i for i in pool if i["side"] == side], cap)]
+    sources["visdrone"] = {"repo": "Voxel51/VisDrone2019-DET", "files_in_repo": len(vis), "files": [i for i in keep if i["set"] == "visdrone"]}
+    sources["uavid"] = {"repo": "dronefreak/UAVid-2020", "files_in_repo": len(uav), "files": [i for i in keep if i["set"] == "uavid"]}
     scan = [s for s in listing("Matt1up/drone-building-scans") if "/images/" in s["rfilename"]]
     flat = sorted((s for s in scan if s["rfilename"].startswith("flat-roof/")), key=lambda s: s["rfilename"])
     shingle = sorted((s for s in scan if s["rfilename"].startswith("shingle-roof/")), key=lambda s: s["rfilename"])

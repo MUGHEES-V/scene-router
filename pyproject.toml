@@ -1,0 +1,30 @@
+[project]
+name = "scene-router"
+version = "0.1.0"
+description = "Say whether a photo was taken inside, outside at ground level, or from a drone: an EfficientNet-B0 student taught by a frozen DINOv2 teacher, run with ONNX Runtime on the processor, with a not-sure threshold."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Muhammad Mughees Ul Haq" }]
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.24", "opencv-python-headless>=4.8", "onnxruntime>=1.17", "scipy>=1.10"]
+
+[project.optional-dependencies]
+train = ["torch>=2.2", "torchvision", "transformers>=4.40", "onnx>=1.15", "onnxscript", "pyarrow", "pillow"]
+dev = ["pytest>=8", "torch>=2.2", "torchvision", "transformers>=4.40", "onnx>=1.15", "onnxscript", "pyarrow", "pillow"]
+
+[project.scripts]
+scene-router = "scene_router.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/MUGHEES-V/scene-router"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["scene_router"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests", "tools"]
