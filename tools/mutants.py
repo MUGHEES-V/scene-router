@@ -43,6 +43,7 @@ MUTANTS = [
     ('scene_router/nets.py', 'nn.functional.log_softmax(student_logits.float() / t, dim=1)', 'nn.functional.log_softmax(student_logits.float(), dim=1)', 'the student is not softened'),
     ('scene_router/threshold.py', 'return p.argmax(1), p.max(1) < threshold', 'return p.argmax(1), p.max(1) <= threshold', 'a probability equal to the threshold is declined'),
     ('scene_router/threshold.py', 'if keep.sum() and right[keep].mean() >= target:', 'if keep.sum() and right.mean() >= target:', 'the accuracy is measured on all photos, not the kept ones'),
+    ('scene_router/threshold.py', 'for t in np.arange(0.0, FALLBACK + 1e-9, STEP):', 'for t in np.arange(0.0, 1.0 + 1e-9, STEP):', 'a threshold of 1.00 can be chosen'),
     ('scene_router/threshold.py', 'FALLBACK = 0.99', 'FALLBACK = 0.5', 'the fallback threshold is too low'),
     ('scene_router/threshold.py', 'best, reached = FALLBACK, False', 'best, reached = FALLBACK, True', 'a missed target is reported as reached'),
     ('scene_router/stats.py', 'return np.array([np.log(len(buf)),', 'return np.array([len(buf),', 'the file size is not on a log scale'),

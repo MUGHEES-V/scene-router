@@ -2,8 +2,9 @@
 
     python tools/fetch_photos.py --out /path/to/photos
 
-The photos are not in this repo. They come from Wikimedia Commons under the licences in the list. The
-script waits between downloads and stops at the first refusal, because Commons limits how fast it may be asked.
+The photos are not in this repo. They come from Wikimedia Commons and from the Hugging Face copy of the drone building
+scans, under the licences in the list. The script waits between downloads and stops at the first refusal, because
+Commons limits how fast it may be asked.
 """
 from __future__ import annotations
 

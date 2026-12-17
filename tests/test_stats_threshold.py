@@ -57,3 +57,10 @@ def test_a_larger_ridge_gives_smaller_weights_and_still_classifies():
     loose, tight = stats.Softmax(ridge=1e-6).fit(x, y), stats.Softmax(ridge=1.0).fit(x, y)
     assert np.abs(tight.w[:-1]).sum() < 0.5 * np.abs(loose.w[:-1]).sum()
     assert (tight.predict_proba(x).argmax(1) == y).mean() > 0.8
+
+
+def test_a_threshold_of_one_is_never_chosen():
+    p = np.array([[1.0, 0.0, 0.0]] * 10 + [[0.995, 0.003, 0.002]] * 10 + [[0.95, 0.03, 0.02]] * 80)
+    y = np.array([0] * 10 + [0] * 9 + [1] + [0] * 40 + [1] * 40)       # right at 1.0 only; 19 of 20 right at 0.99 and above
+    r = threshold.choose(p, y, target=0.98)
+    assert not r["reached"] and r["threshold"] == 0.99

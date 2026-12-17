@@ -147,3 +147,29 @@ take-off (up to 4 m, 4 to 10 m, above 10 m). For the decline rule: the share dec
 Everything the run shows goes in the README, missed marks included, with the denominator of every figure. If a bug
 is found after the run, the first result is reported beside the corrected one. Changes made after the run are listed in
 the README and nothing is retuned.
+
+## Amendments made before the held-out run
+
+None of these used a test-side photo.
+
+- **Which drone photos are fetched.** The rule that puts VisDrone and UAVid groups on a side and takes the first photos
+  in hash order (5,400 training, 600 tuning, 1,000 test) moved from `build_cache.py` into `list_sources.py`, so that only
+  the chosen photos are downloaded (6,895 VisDrone and 105 UAVid). The rule is the same. UAVid contributes 82 training, 10 tuning and 13 test frames, which is
+  too few to matter.
+- **Teacher run.** The first run of `train_teacher.py` stopped with a device error after extracting features (head on the
+  CPU, features on the GPU). I fixed the line and ran it again from the start. Nothing else changed.
+- **The not-sure rule had a bug.** `scene_router/threshold.py` let 1.00 be a candidate threshold. The rule above says
+  steps of 0.01 up to 0.99, with 0.99 when none qualifies. With 1.00 allowed, S1's tuning result was a threshold of 1.00 that
+  declined 99.5 per cent of photos. I fixed the candidates to 0.00 to 0.99 as written and added a test and a mutant.
+  Result on the tuning photos: no value reaches 98 per cent for S1, so `t` is 0.99, which declines 28.4 per cent of
+  the tuning photos and leaves 97.7 per cent right on the rest.
+- **SUN397 reading.** To keep the memory small, the reader keeps for each category and each block of 100 photos only the
+  first photos in hash order (8 inside, 6 outside), which is the same photos the rule would take from the whole.
+- **Weights and sizes.** Measured on the tuning photos, before the run: the teacher head has a tuning accuracy of 93.3
+  per cent (weight decay 0.01 chosen from 0, 1e-4 and 1e-2), S0 94.2 and S1 93.7 per cent. Mark 1 asks for 95 per
+  cent on the same-source test and the tuning figures are below that, so I expect mark 1 to be missed. I did not change
+  the mark. S1 is not better than S0 on the tuning photos, so I expect mark 4 to be missed too.
+- **Training time.** Teacher features and head 128 s, S0 413 s, S1 1,596 s (the teacher runs alongside), in all about 0.6
+  GPU hours with tuning and the rehearsal, under the 3 hour ceiling.
+- **Rehearsal.** The whole evaluation was run on the 1,800 tuning photos (`results/rehearsal.json`) to check that the code
+  works. It does not count as a result.

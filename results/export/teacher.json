@@ -1,0 +1,7 @@
+{
+ "megabytes": 1217.97,
+ "seconds_median": 0.190631,
+ "runs": 30,
+ "largest_softmax_difference_from_pytorch": 1.1324882507324219e-06,
+ "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD"
+}

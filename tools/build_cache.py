@@ -144,10 +144,9 @@ def drone_items(raw: Path, sources: dict, sides: set[str]) -> list[dict]:
 
 # ---- test sets ----------------------------------------------------------------------------------------------------
 
-def build_test(raw: Path, out: Path, sources: dict) -> None:
-    import pyarrow.parquet as pq
-    import _remote
-
+def build_test(raw: Path, out: Path, sources: dict, args_download_only: bool = False) -> None:
+    if args_download_only:
+        return build_sun(raw, out, sources, True)
     # same source: Places365 validation (official list), drone test groups
     same = []
     for e in sources["places_val"]["files"]:
@@ -164,7 +163,13 @@ def build_test(raw: Path, out: Path, sources: dict) -> None:
              "group": e["name"].split("/")[0], **scan_meta(raw / "drone_scans" / e["name"])} for e in sources["drone_scans"]["files"]]
     write_set(out, "scan", scan, lambda it: (decode(Path(it["path"]).read_bytes()), False))
 
-    # different source: SUN397 test photos, read over HTTP
+    build_sun(raw, out, sources, False)
+
+
+def build_sun(raw: Path, out: Path, sources: dict, args_download_only: bool) -> None:
+    """Different source: SUN397 test photos, read over HTTP."""
+    import pyarrow.parquet as pq
+    import _remote
     places = labels.places_io_labels(urllib.request.urlopen(IO_URL, timeout=60).read().decode())
     names = dict((int(a), b.strip()) for a, b in re.findall(r"^\s+'(\d+)': (.+)$", urllib.request.urlopen(
         "https://huggingface.co/datasets/tanganke/sun397/raw/main/README.md", timeout=60).read().decode(), re.M))
@@ -182,16 +187,28 @@ def build_test(raw: Path, out: Path, sources: dict) -> None:
             if not any(c in wanted for c in range(st.min, st.max + 1)):
                 continue
             t = pf.read_row_group(g, columns=["image", "label"])
+            block = []
             for k, (img, lab) in enumerate(zip(t.column("image").to_pylist(), t.column("label").to_pylist())):
                 if lab in wanted:
-                    rows.append({"id": f"sun-{fname[-24:-8]}-{g}-{k}", "data": img["bytes"], "label": wanted[lab], "source": "sun397", "group": f"cat{lab}", "category": lab})
+                    block.append({"id": f"sun-{fname[-24:-8]}-{g}-{k}", "data": img["bytes"], "label": wanted[lab], "source": "sun397", "group": f"cat{lab}", "category": lab})
+            # keep only what the choice below can use (the first photos of each category in hash order), so that the pool stays small
+            for cat in {b["category"] for b in block}:
+                mine = sorted((b for b in block if b["category"] == cat), key=lambda b: order_key(b["id"]))
+                rows += mine[:SUN_PER_CATEGORY[mine[0]["label"]]]
         return rows
 
+    saved = raw / "sun_pool.pkl"          # the photos read over HTTP are kept here, so that a second run does not read them again
     pool = []
-    with ThreadPoolExecutor(4) as ex:
-        for rows in ex.map(read, [f["name"] for f in sources["sun397_test"]["files"]]):
-            pool += rows
-            print(f"sun397: {len(pool)} photos read", flush=True)
+    if saved.exists():
+        pool = pickle.loads(saved.read_bytes())
+    else:
+        with ThreadPoolExecutor(4) as ex:
+            for rows in ex.map(read, [f["name"] for f in sources["sun397_test"]["files"]]):
+                pool += rows
+                print(f"sun397: {len(pool)} photos read", flush=True)
+        saved.write_bytes(pickle.dumps(pool))
+    if args_download_only:
+        return
     picked = []
     for cls in (labels.INSIDE, labels.OUTSIDE):
         per: dict[int, int] = {}
@@ -220,13 +237,14 @@ def main() -> int:
     ap.add_argument("--raw", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--part", choices=["train", "test"], required=True)
+    ap.add_argument("--sun-download-only", action="store_true", help="only read the SUN397 photos over HTTP and keep them in RAW (a later run uses them)")
     ap.add_argument("--places-only", action="store_true", help="only read the Places365 blocks and keep them in RAW (a later run uses them)")
     args = ap.parse_args()
     sources = json.loads((HERE / "sources.json").read_text())
     if args.part == "train":
         build_train(Path(args.raw), Path(args.out), sources, args.places_only)
     else:
-        build_test(Path(args.raw), Path(args.out), sources)
+        build_test(Path(args.raw), Path(args.out), sources, args.sun_download_only)
     return 0
 
 

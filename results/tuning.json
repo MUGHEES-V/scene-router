@@ -1,0 +1,83 @@
+{
+ "tuning_photos": 1800,
+ "accuracy": {
+  "b0_majority": {
+   "accuracy": 0.3333333333333333,
+   "photos": 1800,
+   "recall": {
+    "inside": 1.0,
+    "outside": 0.0,
+    "drone": 0.0
+   }
+  },
+  "b1_clip": {
+   "accuracy": 0.6827777777777778,
+   "photos": 1800,
+   "recall": {
+    "inside": 0.9183333333333333,
+    "outside": 0.6116666666666667,
+    "drone": 0.5183333333333333
+   }
+  },
+  "b2_statistics": {
+   "accuracy": 0.5988888888888889,
+   "photos": 1800,
+   "recall": {
+    "inside": 0.42333333333333334,
+    "outside": 0.5366666666666666,
+    "drone": 0.8366666666666667
+   }
+  },
+  "teacher": {
+   "accuracy": 0.9333333333333333,
+   "photos": 1800,
+   "recall": {
+    "inside": 0.89,
+    "outside": 0.9116666666666666,
+    "drone": 0.9983333333333333
+   }
+  },
+  "s0": {
+   "accuracy": 0.9416666666666667,
+   "photos": 1800,
+   "recall": {
+    "inside": 0.91,
+    "outside": 0.9183333333333333,
+    "drone": 0.9966666666666667
+   }
+  },
+  "s1": {
+   "accuracy": 0.9372222222222222,
+   "photos": 1800,
+   "recall": {
+    "inside": 0.8933333333333333,
+    "outside": 0.9216666666666666,
+    "drone": 0.9966666666666667
+   }
+  }
+ },
+ "threshold": {
+  "s1": {
+   "threshold": 0.99,
+   "reached": false,
+   "target": 0.98,
+   "declined": 0.2844444444444445,
+   "accuracy_on_kept": 0.9774844720496895
+  },
+  "s0": {
+   "threshold": 0.99,
+   "reached": false,
+   "target": 0.98,
+   "declined": 0.08277777777777773,
+   "accuracy_on_kept": 0.9618413082980012
+  },
+  "teacher": {
+   "threshold": 0.99,
+   "reached": true,
+   "target": 0.98,
+   "declined": 0.30222222222222217,
+   "accuracy_on_kept": 0.98328025477707
+  }
+ },
+ "used": "s1"
+}

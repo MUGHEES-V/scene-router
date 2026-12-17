@@ -1,0 +1,7 @@
+{
+ "megabytes": 16.04,
+ "seconds_median": 0.004103,
+ "runs": 30,
+ "largest_softmax_difference_from_pytorch": 8.344650268554688e-07,
+ "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD"
+}
